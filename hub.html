@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Игровой Портал</title>
+<style>
+  :root {
+    --bg: #1e1e2e; --panel: #181825; --card: #242436; --btn: #313244;
+    --btn-hover: #45475a; --border: #45475a; --text: #cdd6f4; --accent: #89b4fa;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: var(--text);
+    margin: 0; padding: 15px; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+  }
+  header {
+    width: 100%; max-width: 700px; display: flex; justify-content: space-between; align-items: center;
+    background: var(--panel); padding: 12px 20px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 20px;
+  }
+  header h1 { margin: 0; font-size: 22px; }
+  button {
+    background: var(--btn); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.15s;
+  }
+  button:hover { background: var(--btn-hover); }
+  button.primary { background: var(--accent); color: #11111b; border-color: var(--accent); }
+  .menu-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; width: 100%; max-width: 700px;
+  }
+  .game-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+    text-align: center; cursor: pointer; transition: transform 0.15s, border-color 0.15s;
+  }
+  .game-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .game-icon { font-size: 46px; margin-bottom: 10px; }
+  .game-title { font-size: 20px; font-weight: bold; margin-bottom: 6px; }
+  .game-desc { font-size: 13px; color: #a6adc8; }
+  .screen { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 700px; }
+  .screen.active { display: flex; }
+  .toolbar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; justify-content: center; align-items: center; }
+  /* Сапёр */
+  #ms-board { display: grid; gap: 2px; background: var(--panel); padding: 8px; border-radius: 10px; border: 1px solid var(--border); }
+  .ms-cell { width: 28px; height: 28px; background: #45475a; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; }
+  .ms-cell.rev { background: #1e1e2e; cursor: default; }
+  .ms-cell.mine { background: #f38ba8; }
+  /* Судоку */
+  #sd-board { display: grid; grid-template-columns: repeat(9, 36px); border: 2px solid var(--accent); background: var(--panel); }
+  .sd-cell {
+    width: 36px; height: 36px; border: 1px solid #313244; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: bold; cursor: pointer;
+  }
+  .sd-cell:nth-child(3n) { border-right: 2px solid var(--accent); }
+  .sd-cell:nth-child(9n) { border-right: none; }
+  .sd-row-thick { border-bottom: 2px solid var(--accent); }
+  .sd-cell.fixed { color: #a6adc8; background: #242436; cursor: default; }
+  .sd-cell.selected { background: #45475a; }
+  .sd-cell.error { color: #f38ba8; background: rgba(243,139,168,0.15); }
+  .num-pad { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+  .num-pad button { width: 38px; height: 38px; padding: 0; font-size: 16px; }
+  /* Змейка */
+  #sn-canvas { background: #11111b; border: 2px solid var(--border); border-radius: 10px; }
+  /* Нонограмма */
+  .nn-table { border-collapse: collapse; background: var(--panel); }
+  .nn-table td { width: 28px; height: 28px; border: 1px solid #45475a; text-align: center; font-size: 12px; font-weight: bold; }
+  .nn-clue-top { vertical-align: bottom; padding-bottom: 4px; color: #a6e3a1; line-height: 1.2; }
+  .nn-clue-left { text-align: right !important; padding-right: 6px; color: #89b4fa; white-space: nowrap; width: auto !important; }
+  .nn-cell { background: #242436; cursor: pointer; }
+  .nn-cell.filled { background: #89b4fa; }
+  .nn-cell.cross { color: #f38ba8; font-size: 16px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>🎮 Игровой Портал</h1>
+    <button id="home-btn" style="display:none" onclick="showScreen('menu')">🏠 В меню</button>
+  </header>
+
+  <div id="menu" class="screen active">
+    <div class="menu-grid">
+      <div class="game-card" onclick="showScreen('minesweeper')">
+        <div class="game-icon">💣</div>
+        <div class="game-title">Сапёр</div>
+        <div class="game-desc">Классический поиск мин на поле</div>
+      </div>
+      <div class="game-card" onclick="showScreen('sudoku')">
+        <div class="game-icon">🔢</div>
+        <div class="game-title">Судоку</div>
+        <div class="game-desc">Заполни сетку 9×9 цифрами без повторов</div>
+      </div>
+      <div class="game-card" onclick="showScreen('snake')">
+        <div class="game-icon">🐍</div>
+        <div class="game-title">Змейка</div>
+        <div class="game-desc">Собирай еду и расти, не врезаясь в стены</div>
+      </div>
+      <div class="game-card" onclick="showScreen('nonogram')">
+        <div class="game-icon">🖼️</div>
+        <div class="game-title">Нонограмма (Кодоку)</div>
+        <div class="game-desc">Японский кроссворд: закрашивай клетки по числам</div>
+      </div>
+    </div>
+  </div>
+  <!-- САПЁР -->
+  <div id="minesweeper" class="screen">
+    <div class="toolbar">
+      <button onclick="msInit(9,9,10)">Новичок</button>
+      <button onclick="msInit(14,14,30)">Любитель</button>
+      <span>🚩 <b id="ms-flags">10</b></span>
+      <button class="primary" onclick="msInit()">Заново</button>
+    </div>
+    <div id="ms-board"></div>
+    <p style="font-size:12px;color:#a6adc8">Левый клик — открыть | Правый клик — флажок</p>
+  </div>
+
+  <!-- СУДОКУ -->
+  <div id="sudoku" class="screen">
+    <div class="toolbar">
+      <button onclick="sdInit(35)">Лёгкий</button>
+      <button onclick="sdInit(48)">Средний</button>
+      <button class="primary" onclick="sdCheck()">Проверить</button>
+    </div>
+    <div id="sd-board"></div>
+    <div class="num-pad" id="sd-pad"></div>
+  </div>
+
+  <!-- ЗМЕЙКА -->
+  <div id="snake" class="screen">
+    <div class="toolbar">
+      <span>Счёт: <b id="sn-score">0</b></span>
+      <span>Рекорд: <b id="sn-best">0</b></span>
+      <button class="primary" onclick="snInit()">Старт / Заново</button>
+    </div>
+    <canvas id="sn-canvas" width="320" height="320"></canvas>
+    <div class="toolbar" style="margin-top:10px">
+      <button onclick="snDir(0,-1)">⬆️</button>
+      <button onclick="snDir(-1,0)">⬅️</button>
+      <button onclick="snDir(0,1)">⬇️</button>
+      <button onclick="snDir(1,0)">➡️</button>
+    </div>
+  </div>
+
+  <!-- НОНОГРАММА -->
+  <div id="nonogram" class="screen">
+    <div class="toolbar">
+      <button onclick="nnInit(0)">Уровень 1</button>
+      <button onclick="nnInit(1)">Уровень 2</button>
+      <button onclick="nnInit(-1)">Случайный</button>
+      <button class="primary" onclick="nnCheck()">Проверить</button>
+    </div>
+    <div id="nn-container"></div>
+    <p style="font-size:12px;color:#a6adc8">Левый клик — закрасить ■ | Правый клик — крестик ×</p>
+  </div>
+
+<script>
+  let snLoop = null;
+  function showScreen(id) {
+    clearInterval(snLoop);
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.getElementById('home-btn').style.display = id === 'menu' ? 'none' : 'inline-block';
+    if (id === 'minesweeper') msInit();
+    if (id === 'sudoku') sdInit(38);
+    if (id === 'snake') snInit();
+    if (id === 'nonogram') nnInit(0);
+  }
+  // === 1. САПЁР ===
+  let msR = 9, msC = 9, msM = 10, msGrid = [], msOver = false, msFirst = true, msFlags = 0;
+  function msInit(r = msR, c = msC, m = msM) {
+    msR = r; msC = c; msM = m; msGrid = []; msOver = false; msFirst = true; msFlags = 0;
+    document.getElementById('ms-flags').textContent = msM;
+    const b = document.getElementById('ms-board');
+    b.style.gridTemplateColumns = `repeat(${c}, 28px)`; b.innerHTML = '';
+    for (let i = 0; i < r; i++) {
+      let row = [];
+      for (let j = 0; j < c; j++) {
+        let el = document.createElement('div'); el.className = 'ms-cell';
+        el.onclick = () => msClick(i, j);
+        el.oncontextmenu = e => { e.preventDefault(); msFlag(i, j); };
+        b.appendChild(el);
+        row.push({ mine: false, rev: false, flag: false, cnt: 0, el });
+      }
+      msGrid.push(row);
+    }
+  }
+  function msPlace(sr, sc) {
+    let p = 0;
+    while (p < msM) {
+      let r = Math.floor(Math.random() * msR), c = Math.floor(Math.random() * msC);
+      if (!msGrid[r][c].mine && (Math.abs(r - sr) > 1 || Math.abs(c - sc) > 1)) { msGrid[r][c].mine = true; p++; }
+    }
+    for (let r = 0; r < msR; r++) for (let c = 0; c < msC; c++) {
+      let cnt = 0;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++)
+        if (msGrid[r+dr]?.[c+dc]?.mine) cnt++;
+      msGrid[r][c].cnt = cnt;
+    }
+  }
+  function msClick(r, c) {
+    if (msOver) return;
+    let cell = msGrid[r][c];
+    if (cell.rev || cell.flag) return;
+    if (msFirst) { msFirst = false; msPlace(r, c); }
+    if (cell.mine) {
+      msOver = true; cell.el.classList.add('mine');
+      msGrid.flat().forEach(x => { if (x.mine) x.el.textContent = '💣'; });
+      return;
+    }
+    msRev(r, c);
+    if (msGrid.flat().filter(x => x.rev).length === msR * msC - msM) { msOver = true; alert('Победа в Сапёре! 🎉'); }
+  }
+  function msRev(r, c) {
+    let cell = msGrid[r]?.[c];
+    if (!cell || cell.rev || cell.flag) return;
+    cell.rev = true; cell.el.classList.add('rev');
+    if (cell.cnt > 0) cell.el.textContent = cell.cnt;
+    else for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) msRev(r + dr, c + dc);
+  }
+  function msFlag(r, c) {
+    if (msOver || msGrid[r][c].rev) return;
+    msGrid[r][c].flag = !msGrid[r][c].flag;
+    msGrid[r][c].el.textContent = msGrid[r][c].flag ? '🚩' : '';
+    msFlags += msGrid[r][c].flag ? 1 : -1;
+    document.getElementById('ms-flags').textContent = msM - msFlags;
+  }
+
+  // === 2. СУДОКУ ===
+  let sdSol = [], sdCur = [], sdSel = null;
+  function sdInit(holes = 38) {
+    const base = Array.of(1,2,3,4,5,6,7,8,9);
+    sdSol = Array.from({length: 9}, (_, r) => Array.from({length: 9}, (_, c) => base[(r * 3 + Math.floor(r / 3) + c) % 9]));
+    for (let i = 0; i < 20; i++) {
+      let b = Math.floor(Math.random() * 3) * 3, r1 = b + Math.floor(Math.random() * 3), r2 = b + Math.floor(Math.random() * 3);
+      [sdSol[r1], sdSol[r2]] = [sdSol[r2], sdSol[r1]];
+    }
+    sdCur = sdSol.map(row => [...row]);
+    let removed = 0;
+    while (removed < holes) {
+      let r = Math.floor(Math.random() * 9), c = Math.floor(Math.random() * 9);
+      if (sdCur[r][c] !== 0) { sdCur[r][c] = 0; removed++; }
+    }
+    const board = document.getElementById('sd-board'); board.innerHTML = ''; sdSel = null;
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+      let el = document.createElement('div');
+      el.className = 'sd-cell' + ((r === 2 || r === 5) ? ' sd-row-thick' : '') + (sdCur[r][c] ? ' fixed' : '');
+      el.textContent = sdCur[r][c] || '';
+      if (!sdCur[r][c]) el.onclick = () => {
+        document.querySelectorAll('.sd-cell').forEach(x => x.classList.remove('selected'));
+        el.classList.add('selected'); sdSel = { r, c, el };
+      };
+      board.appendChild(el);
+    }
+    const pad = document.getElementById('sd-pad'); pad.innerHTML = '';
+    for (let n = 1; n <= 9; n++) {
+      let btn = document.createElement('button'); btn.textContent = n;
+      btn.onclick = () => { if (sdSel) { sdCur[sdSel.r][sdSel.c] = n; sdSel.el.textContent = n; sdSel.el.classList.remove('error'); } };
+      pad.appendChild(btn);
+    }
+    let clr = document.createElement('button'); clr.textContent = '⌫';
+    clr.onclick = () => { if (sdSel) { sdCur[sdSel.r][sdSel.c] = 0; sdSel.el.textContent = ''; } };
+    pad.appendChild(clr);
+  }
+  function sdCheck() {
+    let ok = true, cells = document.querySelectorAll('.sd-cell');
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+      let idx = r * 9 + c;
+      if (sdCur[r][c] !== sdSol[r][c]) { ok = false; if (sdCur[r][c] !== 0) cells[idx].classList.add('error'); }
+    }
+    if (ok) alert('Судоку решено верно! 🏆');
+  }
+  // === 3. ЗМЕЙКА ===
+  let snBody = [], snFood = {}, snDx = 1, snDy = 0, snScore = 0;
+  function snInit() {
+    clearInterval(snLoop);
+    snBody = [{x: 8, y: 8}, {x: 7, y: 8}, {x: 6, y: 8}];
+    snDx = 1; snDy = 0; snScore = 0;
+    document.getElementById('sn-score').textContent = 0;
+    document.getElementById('sn-best').textContent = localStorage.getItem('sn_best') || 0;
+    snSpawn();
+    snLoop = setInterval(snStep, 130);
+  }
+  function snSpawn() { snFood = { x: Math.floor(Math.random() * 16), y: Math.floor(Math.random() * 16) }; }
+  function snDir(dx, dy) { if (snDx !== -dx && snDy !== -dy) { snDx = dx; snDy = dy; } }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowUp') snDir(0, -1); if (e.key === 'ArrowDown') snDir(0, 1);
+    if (e.key === 'ArrowLeft') snDir(-1, 0); if (e.key === 'ArrowRight') snDir(1, 0);
+  });
+  function snStep() {
+    const head = { x: snBody[0].x + snDx, y: snBody[0].y + snDy };
+    if (head.x < 0 || head.x >= 16 || head.y < 0 || head.y >= 16 || snBody.some(s => s.x === head.x && s.y === head.y)) {
+      clearInterval(snLoop); alert('Игра окончена! Счёт: ' + snScore); return;
+    }
+    snBody.unshift(head);
+    if (head.x === snFood.x && head.y === snFood.y) {
+      snScore += 10; document.getElementById('sn-score').textContent = snScore;
+      let best = Math.max(snScore, localStorage.getItem('sn_best') || 0);
+      localStorage.setItem('sn_best', best); document.getElementById('sn-best').textContent = best;
+      snSpawn();
+    } else snBody.pop();
+    const ctx = document.getElementById('sn-canvas').getContext('2d');
+    ctx.fillStyle = '#11111b'; ctx.fillRect(0, 0, 320, 320);
+    ctx.fillStyle = '#f38ba8'; ctx.fillRect(snFood.x * 20 + 2, snFood.y * 20 + 2, 16, 16);
+    snBody.forEach((s, i) => { ctx.fillStyle = i === 0 ? '#a6e3a1' : '#89b4fa'; ctx.fillRect(s.x * 20 + 1, s.y * 20 + 1, 18, 18); });
+  }
+
+  // === 4. НОНОГРАММА (КОДОКУ) ===
+  const nnLevels = [
+    [[0,1,1,0,0,1,1,0],[1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1],[0,1,1,1,1,1,1,0],[0,0,1,1,1,1,0,0],[0,0,0,1,1,0,0,0],[0,0,0,0,0,0,0,0]], // Сердце
+    [[0,0,1,1,1,1,0,0],[0,1,1,1,1,1,1,0],[1,1,0,1,1,0,1,1],[1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1],[1,0,1,1,1,1,0,1],[1,0,0,0,0,0,0,1],[0,0,0,0,0,0,0,0]]  // Привидение
+  ];
+  let nnTarget = [], nnUser = [];
+  function nnInit(lvl) {
+    if (lvl === -1) nnTarget = Array.from({length: 8}, () => Array.from({length: 8}, () => Math.random() > 0.45 ? 1 : 0));
+    else nnTarget = nnLevels[lvl];
+    nnUser = Array.from({length: 8}, () => Array(8).fill(0));
+    const getClues = arr => { let res = [], c = 0; arr.forEach(v => { if (v) c++; else if (c) { res.push(c); c = 0; } }); if (c) res.push(c); return res.length ? res : Array.of(0); };
+    const rowClues = nnTarget.map(r => getClues(r).join(' '));
+    const colClues = Array.from({length: 8}, (_, c) => getClues(nnTarget.map(r => r[c])).join('<br>'));
+    let html = '<table class="nn-table"><tr><td></td>' + colClues.map(c => `<td class="nn-clue-top">${c}</td>`).join('') + '</tr>';
+    for (let r = 0; r < 8; r++) {
+      html += `<tr><td class="nn-clue-left">${rowClues[r]}</td>`;
+      for (let c = 0; c < 8; c++) html += `<td class="nn-cell" id="nn-${r}-${c}" onclick="nnClick(${r},${c})" oncontextmenu="event.preventDefault();nnCross(${r},${c})"></td>`;
+      html += '</tr>';
+    }
+    document.getElementById('nn-container').innerHTML = html + '</table>';
+  }
+  function nnClick(r, c) {
+    const el = document.getElementById(`nn-${r}-${c}`);
+    nnUser[r][c] = nnUser[r][c] === 1 ? 0 : 1;
+    el.className = 'nn-cell' + (nnUser[r][c] === 1 ? ' filled' : ''); el.textContent = '';
+  }
+  function nnCross(r, c) {
+    const el = document.getElementById(`nn-${r}-${c}`);
+    nnUser[r][c] = nnUser[r][c] === 2 ? 0 : 2;
+    el.className = 'nn-cell' + (nnUser[r][c] === 2 ? ' cross' : ''); el.textContent = nnUser[r][c] === 2 ? '×' : '';
+  }
+  function nnCheck() {
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++)
+      if ((nnUser[r][c] === 1 ? 1 : 0) !== nnTarget[r][c]) { alert('Пока есть ошибки, проверь подсказки! 🔍'); return; }
+    alert('Отлично! Картинка разгадана! 🎨');
+  }
+</script>
+</body>
+</html>
