@@ -1,0 +1,76 @@
+* { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+
+body {
+  margin: 0; padding: 15px; min-height: 100vh; overflow: hidden;
+  background: radial-gradient(circle at center, #140e24 0%, #07050c 100%);
+  color: #e2d9f3;
+  font-family: 'Courier New', Courier, monospace;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+
+.window {
+  position: relative; background: #161124; border: 2px solid #6b46c1;
+  box-shadow: 0 0 35px rgba(138, 86, 226, 0.35);
+  max-width: 740px; width: 100%; padding: 12px;
+}
+
+.title-bar {
+  background: linear-gradient(90deg, #2b1d45, #3c2463);
+  border-bottom: 2px solid #6b46c1;
+  padding: 7px 12px; margin: -12px -12px 12px -12px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-weight: bold; font-size: 14px; color: #f6e05e;
+}
+
+.hud {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px; font-size: 15px; font-weight: bold; gap: 8px; flex-wrap: wrap;
+}
+.hud span b { color: #f6e05e; }
+.hud-btns { display: flex; gap: 6px; }
+
+.canvas-wrap { position: relative; width: 100%; }
+
+canvas#game {
+  display: block; width: 100%; height: auto;
+  background: #09070f; border: 2px solid #442b70;
+  image-rendering: pixelated; cursor: pointer;
+}
+
+.choice-overlay {
+  display: none; position: absolute; inset: 0;
+  background: rgba(9, 7, 15, 0.85);
+  flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; padding: 15px; text-align: center;
+}
+.choice-overlay.show { display: flex; }
+.choice-title { font-size: 18px; font-weight: bold; color: #f6e05e; text-shadow: 0 0 10px #000; }
+.choice-btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+
+.btn-smash { background: #4a1525; color: #feb2b2; border-color: #f56565; }
+.btn-smash:hover { background: #6b1d35; }
+.btn-insert { background: #3b3012; color: #fefcbf; border-color: #ecc94b; }
+.btn-insert:hover { background: #57471a; }
+
+.dialog-box {
+  margin-top: 12px; background: #0b0812; border: 2px solid #805ad5;
+  padding: 12px 16px; min-height: 76px; display: flex; align-items: center; gap: 14px;
+}
+.niko-avatar {
+  width: 48px; height: 48px; background: #2d1f47; border: 2px solid #f6e05e;
+  display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0;
+}
+.dialog-text { font-size: 14px; line-height: 1.4; color: #f3ebff; }
+
+.controls { margin-top: 12px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+button {
+  background: #2b1d45; color: #f6e05e; border: 2px solid #6b46c1;
+  padding: 7px 14px; font-family: inherit; font-size: 13px; font-weight: bold; cursor: pointer;
+}
+button:hover { background: #3c2861; }
+
+#niko-walker {
+  display: none; position: fixed; z-index: 9999; pointer-events: none;
+  image-rendering: pixelated;
+}

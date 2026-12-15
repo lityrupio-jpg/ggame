@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OneShot: Путь к Башне</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="niko-walker" width="52" height="60"></canvas>
+
+  <div class="window" id="game-window">
+    <div class="title-bar">
+      <span id="loc-title">💡 ONESHOT.exe — [Пустоши]</span>
+      <span id="status-tag">СЛОЖНОСТЬ: I</span>
+    </div>
+
+    <div class="hud">
+      <div>ДИСТАНЦИЯ: <b id="score">00000</b></div>
+      <div>РЕКОРД: <b id="best">00000</b></div>
+      <div class="hud-btns">
+        <button id="bgm-btn" onclick="toggleBgm()">🎵 МУЗЫКА: ВКЛ</button>
+        <button id="snd-btn" onclick="toggleSound()">🔊 ЗВУКИ</button>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="game" width="700" height="240"></canvas>
+      <div class="choice-overlay" id="choice-overlay">
+        <div class="choice-title">МИРОВАЯ МАШИНА ПЕРЕД ТОБОЙ.<br>ЧТО СДЕЛАЕТ НИКО?</div>
+        <div class="choice-btns">
+          <button class="btn-smash" onclick="chooseSmash()">💥 Разбить лампочку</button>
+          <button class="btn-insert" onclick="chooseInsert()">💡 Вставить лампочку</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dialog-box">
+      <div class="niko-avatar" id="avatar">🐱</div>
+      <div class="dialog-text" id="dialog">«Нажми ПРОБЕЛ (коротко — низкий прыжок, удерживай — высокий), чтобы начать путь!»</div>
+    </div>
+
+    <div class="controls">
+      <button onmousedown="pressJump()" onmouseup="releaseJump()" ontouchstart="pressJump()" ontouchend="releaseJump()">⬆️ Прыжок (Пробел / ↑)</button>
+      <button onmousedown="duck(true)" onmouseup="duck(false)" ontouchstart="duck(true)" ontouchend="duck(false)">⬇️ Пригнуться (↓)</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
